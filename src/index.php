@@ -11,7 +11,16 @@ $totalDvs = "SELECT COUNT(*) AS total FROM Devices";
 $on = "SELECT COUNT(*) AS total FROM Devices where etat =  'En ligne' ";
 $off = "SELECT COUNT(*) AS total FROM Devices where etat =  'Hors ligne' ";
 $up =  "SELECT COUNT(*) AS total FROM Devices where etat =  'En maintenance'";
+$last = "SELECT d.nom as device , d.etat as status, l.nom as location FROM Locations l 
+         INNER JOIN Devices d ON l.loc_id = d.loc_id
+         ORDER BY d.dev_id DESC LIMIT 3 "  ;
 
+$test = mysqli_query($conn,$last) ;
+$lastDevices = [] ;
+
+while( $row = mysqli_fetch_all($test , MYSQLI_ASSOC) ){
+    $lastDevices = $row ;
+}
 
 $all = mysqli_query($conn, $totalDvs);
 $onLigne = mysqli_query($conn ,$on);
@@ -32,7 +41,6 @@ $perMaintenance = $totalDevices > 0 ? ($totalUpGoing * 100 / $totalDevices) : 0;
 
 
 ?>
-
 
 
 <!DOCTYPE html>
@@ -56,7 +64,7 @@ $perMaintenance = $totalDevices > 0 ? ($totalUpGoing * 100 / $totalDevices) : 0;
                 <a href="#" class="block bg-blue-600 p-3 rounded-lg">
                     Dashboard
                 </a>
-                <a href="#" class="block p-3 rounded-lg hover:bg-gray-700">
+                <a href="read.php" class="block p-3 rounded-lg hover:bg-gray-700">
                     Equipments
                 </a>
                 <a href="#" class="block p-3 rounded-lg hover:bg-gray-700">
@@ -190,6 +198,42 @@ $perMaintenance = $totalDevices > 0 ? ($totalUpGoing * 100 / $totalDevices) : 0;
 
                 </div>
             </section>
+
+                <!-- Recent Equipments -->
+            <section class="bg-white rounded-xl shadow-sm p-6 mt-8">
+
+                <h3 class="text-xl font-bold text-gray-800 mb-5">
+                    Recent Equipments
+                </h3>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b text-gray-500 text-sm">
+                                <th class="py-3">Nom Equipment</th>
+                                <th class="py-3">Status</th>
+                                <th class="py-3">Location</th>
+                            </tr>
+                        </thead>
+
+                        <tbody class="text-gray-700">
+                            <?php foreach($lastDevices as $key ):?>
+                            <tr class="border-b">
+                                <td class="py-4"><?= $key['device']?></td>
+                                <td><?= $key['status']?></td>
+                                <td>
+                                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                                       <?= $key['location']?>
+                                    </span>
+                                </td>
+                            </tr>
+                            <?php endforeach ; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
 
         </main>
     </div>
