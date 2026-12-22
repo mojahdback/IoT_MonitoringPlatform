@@ -141,6 +141,55 @@ $perMaintenance = $totalDevices > 0 ? ($totalUpGoing * 100 / $totalDevices) : 0;
 
             </section>
 
+            <!-- Equipment Overview -->
+            <section class="bg-white rounded-xl shadow-sm p-6 mt-8">
+
+                <h3 class="text-xl font-bold text-gray-800 mb-6">
+                    Equipment Overview
+                </h3>
+
+                <div class="space-y-6">
+
+                    <!-- Online -->
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-600">En ligne</span>
+                            
+                             <span class="font-semibold text-green-600"><?= $totalOnLigne?></span>
+                         
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="bg-green-500 h-3 rounded-full"
+                                 style="width: <?= $perOnline ?>%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Offline -->
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-600">Hors ligne</span>
+                            <span class="font-semibold text-red-600"><?= $totalOfLigne ?></span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="bg-red-500 h-3 rounded-full"
+                                 style="width: <?= $perOffline ?>% "></div>
+                        </div>
+                    </div>
+
+                    <!-- Maintenance -->
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-600">En maintenance</span>
+                            <span class="font-semibold text-yellow-600"><?= $totalUpGoing?></span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="bg-yellow-500 h-3 rounded-full"
+                                 style="width:  <?= $perMaintenance ?>%"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
 
         </main>
     </div>
