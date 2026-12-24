@@ -1,3 +1,78 @@
+<?php
+
+require_once "conn.php";
+
+$nameDevice = '';
+$serialNumber = '';
+$status = '';
+$placeID = '';
+
+$errors = [];
+$submitted = false;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    // Get values
+    $nameDevice = trim($_POST['nom'] ?? '');
+    $serialNumber = trim($_POST['serial_numero'] ?? '');
+    $status = trim($_POST['etat'] ?? '');
+    $placeID = trim($_POST['loc_id'] ?? '');
+
+    // Validate Device Name
+    if ($nameDevice === '') {
+        $errors['nom'] = "Name is required";
+    } elseif (strlen($nameDevice) < 2) {
+        $errors['nom'] = "Name must have at least 2 characters";
+    }
+
+    // Validate Serial Number
+    if ($serialNumber === '') {
+        $errors['serial_numero'] = "Serial number is required";
+    } elseif (strlen($serialNumber) < 2) {
+        $errors['serial_numero'] = "Serial number must have at least 2 characters";
+    }
+
+
+    // Insert into database
+    if (empty($errors)) {
+
+        $addDevice = "INSERT INTO Devices
+        (nom, serial_numero, etat, loc_id)
+        VALUES (?, ?, ?, ?)";
+
+        $stmt = mysqli_prepare($conn, $addDevice);
+
+        if ($stmt) {
+
+            $locationID = (int)$placeID;
+
+            mysqli_stmt_bind_param(
+                $stmt,
+                "sssi",
+                $nameDevice,
+                $serialNumber,
+                $status,
+                $locationID
+            );
+
+            if (mysqli_stmt_execute($stmt)) {
+                $submitted = true;
+                  header("Location: read.php");
+                    exit;
+            } else {
+                $errors['database'] = "Error inserting device";
+            }
+
+            mysqli_stmt_close($stmt);
+
+        } else {
+            $errors['database'] = "Database query preparation failed";
+        }
+    }
+}
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -44,7 +119,7 @@
             </div>
 
             <!-- Form -->
-            <form action="read.php" method="POST" class="p-6 space-y-5">
+            <form action="" method="POST" class="p-6 space-y-5">
 
                 <!-- Device Name -->
                 <div>
@@ -57,9 +132,13 @@
                         id="name"
                         name="nom"
                         placeholder="Enter device name"
-                        required
                         class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                 </div>
+                 <?php if (isset($errors['nom'])): ?>
+                     <p class="text-red-500 text-sm mt-1">
+                <?= htmlspecialchars($errors['nom']) ?>
+                </p>
+                <?php endif; ?>
 
                 <!-- Serial Number -->
                 <div>
@@ -72,9 +151,13 @@
                         id="serial"
                         name="serial_numero"
                         placeholder="Enter serial number"
-                        required
                         class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                 </div>
+                <?php if (isset($errors['serial_numero'])): ?>
+                     <p class="text-red-500 text-sm mt-1">
+                <?= htmlspecialchars($errors['serial_numero']) ?>
+                </p>
+                <?php endif; ?>
 
                 <!-- Status -->
                 <div>
@@ -96,17 +179,19 @@
 
                 <!-- Location ID -->
                 <div>
-                    <label for="locID"
-                        class="block text-sm font-semibold text-gray-700 mb-2">
-                        Location ID
-                    </label>
+                     <select name="loc_id" 
+                         class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">     >
 
-                    <input type="number"
-                        id="locID"
-                        name="loc_id"
-                        placeholder="Enter location ID"
-                        required
-                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
+                        <?php
+                             $locations = mysqli_query($conn, "SELECT loc_id, nom FROM Locations");
+
+                     while ($location = mysqli_fetch_assoc($locations)) {
+                    ?>
+                    <option value="<?= $location['loc_id'] ?>">
+                    <?= htmlspecialchars($location['nom']) ?>
+                  </option>
+                     <?php } ?>
+                    </select>
                 </div>
 
                 <!-- Buttons -->
