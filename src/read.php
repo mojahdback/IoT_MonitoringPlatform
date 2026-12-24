@@ -2,7 +2,7 @@
 
 require_once "conn.php" ;
 
-$info = "SELECT l.nom as location , l.adresse as address , d.nom as device , d.serial_numero as serial , d.etat as status FROM Locations l 
+$info = "SELECT l.nom as location , l.adresse as address , d.dev_id , d.nom as device , d.serial_numero as serial , d.etat as status FROM Locations l 
            INNER JOIN Devices d on d.loc_id = l.loc_id " ;
 
 $result = mysqli_query($conn , $info);
@@ -61,8 +61,12 @@ $list = mysqli_fetch_all($result ,MYSQLI_ASSOC);
                 <div class="bg-white px-4 py-2 rounded-lg shadow-sm">
                     <span class="text-gray-700 font-medium">User</span>
                 </div>
+                
             </header>
-                               <!-- Recent Equipments -->
+            <a href="create.php"
+   class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+    + Add New Device
+</a>                               <!-- Recent Equipments -->
             <section class="bg-white rounded-xl shadow-sm p-6 mt-8">
 
                 <h3 class="text-xl font-bold text-gray-800 mb-5">
@@ -93,6 +97,19 @@ $list = mysqli_fetch_all($result ,MYSQLI_ASSOC);
                                 </td>
                                 <td class="py-4"><?= $row['location']?></td>
                                 <td><?= $row['address']?></td>
+                               <td class="px-4 py-3 flex gap-2">
+
+                              <a href="update.php?id=<?= $row['dev_id'] ?>"
+                                   class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg">
+                                   Update
+                              </a>
+
+                            <a href="delete.php?id=<?= $row['dev_id']?>"
+                                 class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg">
+                                Delete
+                            </a>
+
+                            </td>
                             </tr>
                            <?php endforeach?>
                         </tbody>
@@ -100,32 +117,12 @@ $list = mysqli_fetch_all($result ,MYSQLI_ASSOC);
                 </div>
 
             </section>
-              <!-- <form action="/read.php" method="POST">
-       <label for="name">Name:
-        <input type="text" id="name" name="nom" placeholder="Enter name of device">
-       </label>
-       <br><br>
-        <label for="serial">serial Numero:
-        <input type="text" id="serial" name="serial_numero" placeholder="Enter serial Numero of device">
-       </label> 
-       <br><br>
-       <select name="etat">Status:
-        <option value="En ligne">En ligne</option>
-        <option value="Hors ligne">Hors ligne</option>
-        <option value="En maintenance">En maintenance</option>
-       </select>
-       <br><br>
-        <label for="locID">Location ID:
-        <input type="number" id="locID" name="loc_id" placeholder="Enter number of location">
-       </label>       
-     </form>
-      <button type="submit">Create Device</button> -->
 
 
+        
         </main>
         </div>
    
-
 
 </body>
 </html>
